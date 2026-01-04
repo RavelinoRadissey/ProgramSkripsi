@@ -1,0 +1,15 @@
+venv/
+.env/
+__pycache__/
+.ipynb_checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.mp4
+*.avi
+*.mkv
+dataset/
+data/
+models/
+results/

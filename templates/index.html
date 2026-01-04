@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Deepfake Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* ==== AREA EXISTING ==== */
+    #videoPreviewContainer {
+      margin-top: 20px;
+      background-color: #21262d;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(88, 166, 255, 0.2);
+    }
+    #videoPreviewContainer h3 { color: #58a6ff; margin-bottom: 10px; }
+    #videoPreview {
+      width: 100%; max-width: 480px; border-radius: 10px;
+      box-shadow: 0 0 10px rgba(88,166,255,0.3);
+    }
+
+    /* ==== LOADING OVERLAY ==== */
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: none; /* default hidden */
+      align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(2px);
+    }
+    .loading-card {
+      background: #111827; color: #e5e7eb;
+      border: 1px solid rgba(88,166,255,0.3);
+      border-radius: 14px; padding: 24px 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      display: flex; gap: 16px; align-items: center;
+    }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid rgba(88,166,255,0.25);
+      border-top-color: #58a6ff;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .loading-title { font-weight: 700; color: #58a6ff; }
+    .loading-sub { font-size: 0.9rem; color: #9ca3af; }
+    .is-disabled { opacity: 0.6; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <!-- Overlay Loading -->
+  <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+    <div class="loading-card" role="status" aria-live="polite">
+      <div class="spinner" aria-label="Memuat"></div>
+      <div class="loading-text">
+        <div class="loading-title">Memproses video…</div>
+        <div class="loading-sub">Sedang upload & inferensi model. Mohon tunggu.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="logo">Deepfake Detection</div>
+    <ul>
+      <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+      <li><a href="#" class="nav-link" data-page="about">About</a></li>
+      <li><a href="#" class="nav-link" data-page="tutorial">Tutorial</a></li>
+    </ul>
+  </nav>
+
+  <!-- HALAMAN HOME -->
+  <div id="home" class="page active">
+    <div class="container">
+      <h1>🎥 Deepfake Detection System</h1>
+      <p class="subtitle">Unggah video Anda dan biarkan sistem mendeteksi apakah itu asli atau deepfake.</p>
+
+      <!-- Form Upload -->
+      <form id="uploadForm" method="POST" action="/upload" enctype="multipart/form-data" class="upload-box">
+        <input id="videoInput" type="file" name="file" accept="video/*" required>
+        <button id="submitBtn" type="submit">🔍 Analisis Video</button>
+      </form>
+
+      <!-- Preview video -->
+      <div id="videoPreviewContainer" {% if not filename %}style="display:none;"{% endif %}>
+        <h3>🎞️ Preview Video:</h3>
+        <video id="videoPreview" controls>
+          {% if filename %}
+          <!-- Tanpa type agar fleksibel -->
+          <source src="{{ url_for('uploaded_file', filename=filename) }}">
+          {% endif %}
+          Browser tidak mendukung video.
+        </video>
+      </div>
+
+      {% if result %}
+      <div class="result-card">
+        <h2>📊 Hasil Analisis</h2>
+        <p class="result-text">Prediksi: <span class="highlight">{{ result }}</span></p>
+        <a href="/" class="back-btn">⬅ Kembali</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+<!-- HALAMAN ABOUT -->
+<div id="about" class="page">
+  <div class="container">
+    <h1>ℹ️ Tentang Sistem</h1>
+    <p class="subtitle">Sistem ini menggunakan model TimeSformer untuk mendeteksi manipulasi deepfake secara otomatis.</p>
+    <div class="result-card">
+      <p>
+        Deepfake adalah hasil manipulasi video menggunakan teknologi kecerdasan buatan (AI) yang menukar wajah seseorang dalam video dengan wajah orang lain secara realistis. 
+        Teknologi ini semakin mudah diakses dan digunakan, sehingga risiko penyalahgunaan untuk penyebaran informasi palsu juga meningkat.
+      </p>
+      <p>
+        Aplikasi deteksi ini dirancang untuk membantu mengenali video yang telah dimanipulasi. 
+        Dengan memanfaatkan model <strong>TimeSformer</strong> varian dari Transformer yang dirancang khusus untuk analisis video sistem mampu mempelajari pola gerakan, ekspresi wajah, dan tekstur visual untuk menentukan apakah video tersebut asli atau hasil rekayasa.
+      </p>
+      <p>
+        Proses analisis dilakukan dalam beberapa tahap: video diubah menjadi potongan frame, diubah menjadi tensor numerik, kemudian diproses oleh model TimeSformer untuk menghasilkan prediksi probabilitas. 
+        Hasil akhir menunjukkan tingkat keyakinan sistem dalam menilai apakah video termasuk kategori <em>original</em> atau <em>deepfake</em>.
+      </p>
+      <p>
+        Ravelino Radissey - 535220181
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN TUTORIAL -->
+<div id="tutorial" class="page">
+  <div class="container">
+    <h1>📘 Panduan Penggunaan</h1>
+    <p class="subtitle">Ikuti panduan berikut untuk menggunakan sistem deteksi deepfake dengan efektif.</p>
+    <div class="result-card">
+      <ol>
+        <li>
+          <strong>Persiapkan video</strong> — Pastikan file video Anda dalam format umum seperti MP4, AVI, atau MOV. 
+          Untuk hasil terbaik, gunakan video yang memperlihatkan wajah dengan jelas dan berdurasi minimal beberapa detik.
+        </li>
+        <li>
+          <strong>Unggah video</strong> — Klik tombol <em>Choose File</em> untuk memilih file video dari komputer Anda, kemudian tekan tombol 
+          <strong>🔍 Analisis Video</strong> untuk memulai proses analisis.
+        </li>
+        <li>
+          <strong>Tunggu proses berlangsung</strong> — Saat sistem memproses video, animasi pemuatan akan muncul. 
+          Proses ini bisa memakan waktu beberapa detik tergantung ukuran video dan kecepatan perangkat.
+        </li>
+        <li>
+          <strong>Lihat hasil deteksi</strong> — Setelah pemrosesan selesai, hasil analisis akan ditampilkan di layar. 
+          Sistem akan menunjukkan apakah video terdeteksi sebagai <em>Original</em> atau <em>DeepFake</em> beserta tingkat keyakinannya dalam bentuk persentase.
+        </li>
+        <li>
+          <strong>Ulangi analisis</strong> — Anda dapat menekan tombol <strong>⬅ Kembali</strong> untuk memulai analisis baru pada video lain.
+        </li>
+      </ol>
+      <p>
+        Jika video gagal diproses, pastikan format file didukung dan ukuran file tidak terlalu besar. 
+        Untuk hasil yang lebih konsisten, gunakan video dengan pencahayaan cukup dan wajah tidak tertutup benda lain.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+  <!-- SCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const navLinks = document.querySelectorAll('.nav-link');
+      const pages = document.querySelectorAll('.page');
+      const videoInput = document.getElementById('videoInput');
+      const videoPreviewContainer = document.getElementById('videoPreviewContainer');
+      const videoPreview = document.getElementById('videoPreview');
+      const uploadForm = document.getElementById('uploadForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+
+      // Navigasi antar halaman
+      navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          navLinks.forEach(l => l.classList.remove('active'));
+          pages.forEach(p => p.classList.remove('active'));
+          const target = link.getAttribute('data-page');
+          document.getElementById(target).classList.add('active');
+          link.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Preview video sebelum upload
+      if (videoInput) {
+        videoInput.addEventListener('change', function() {
+          const file = this.files[0];
+          if (file && file.type.startsWith("video/")) {
+            const fileURL = URL.createObjectURL(file);
+            videoPreview.src = fileURL;
+            videoPreviewContainer.style.display = 'block';
+          } else {
+            videoPreviewContainer.style.display = 'none';
+            videoPreview.src = '';
+          }
+        });
+      }
+
+      // Tampilkan loading saat submit (upload + inferensi)
+      if (uploadForm) {
+        uploadForm.addEventListener('submit', function() {
+          // cegah double submit
+          if (submitBtn) {
+            submitBtn.classList.add('is-disabled');
+            submitBtn.setAttribute('aria-busy', 'true');
+            submitBtn.textContent = '⏳ Memproses...';
+          }
+          if (loadingOverlay) {
+            loadingOverlay.style.display = 'flex';
+            loadingOverlay.setAttribute('aria-hidden', 'false');
+          }
+        });
+      }
+
+      // Jika user menekan Back/Forward & form re-hydrate, pastikan overlay off
+      window.addEventListener('pageshow', function(e) {
+        if (loadingOverlay) {
+          loadingOverlay.style.display = 'none';
+          loadingOverlay.setAttribute('aria-hidden', 'true');
+        }
+        if (submitBtn) {
+          submitBtn.classList.remove('is-disabled');
+          submitBtn.removeAttribute('aria-busy');
+          submitBtn.textContent = '🔍 Analisis Video';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

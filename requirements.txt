@@ -1,0 +1,17 @@
+torch
+torchvision
+facenet-pytorch
+opencv-python
+av
+transformers
+accelerate
+datasets
+huggingface-hub
+tqdm
+Pillow
+flask
+scikit-learn
+pandas
+timm
+matplotlib
+numpy

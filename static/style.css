@@ -1,0 +1,162 @@
+body {
+  background-color: #0d1117;
+  color: #e6edf3;
+  font-family: 'Poppins', sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 700px;
+  margin: 60px auto;
+  background-color: #161b22;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 0 20px rgba(88, 166, 255, 0.2);
+}
+
+h1 {
+  color: #58a6ff;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: #8b949e;
+  margin-bottom: 30px;
+}
+
+.upload-box {
+  background-color: #21262d;
+  border: 2px dashed #30363d;
+  padding: 30px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+  transition: all 0.3s ease;
+}
+
+.upload-box:hover {
+  border-color: #58a6ff;
+  background-color: #1c2128;
+}
+
+input[type="file"] {
+  display: block;
+  margin: 15px auto;
+  color: #c9d1d9;
+}
+
+button {
+  background-color: #238636;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background-color: #2ea043;
+  transform: scale(1.05);
+}
+
+.result-card {
+  margin-top: 40px;
+  background-color: #21262d;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(56, 139, 253, 0.2);
+}
+
+.result-text {
+  font-size: 20px;
+  margin-top: 20px;
+}
+
+.highlight {
+  color: #58a6ff;
+  font-weight: bold;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-top: 25px;
+  text-decoration: none;
+  color: #c9d1d9;
+  background-color: #30363d;
+  padding: 8px 15px;
+  border-radius: 8px;
+  transition: 0.3s ease;
+}
+
+.back-btn:hover {
+  background-color: #58a6ff;
+  color: white;
+}
+
+video {
+  margin-top: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(88, 166, 255, 0.3);
+}
+
+/* NAVBAR */
+nav {
+  background-color: #161b22;
+  color: #e6edf3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  box-shadow: 0 0 10px rgba(88, 166, 255, 0.2);
+  border-bottom: 2px solid #30363d;
+}
+
+nav .logo {
+  font-size: 20px;
+  font-weight: 600;
+  color: #58a6ff;
+  letter-spacing: 0.5px;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 25px;
+  margin: 0;
+  padding: 0;
+}
+
+nav ul li a {
+  color: #e6edf3;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s, transform 0.2s;
+}
+
+nav ul li a:hover {
+  color: #58a6ff;
+  transform: scale(1.05);
+}
+
+nav ul li a.active {
+  color: #58a6ff;
+  border-bottom: 2px solid #58a6ff;
+  padding-bottom: 3px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+ol {
+  text-align: left;
+  line-height: 1.6;
+}
